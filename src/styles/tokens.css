@@ -1,0 +1,145 @@
+/*
+ * The closed vocabulary.
+ *
+ * This file is the ONLY place a colour literal may appear. Every atomic class in
+ * `uno.config.js` resolves to a custom property declared here, so `bg-sumi` in the
+ * markup means "whatever sumi is in the mode that is currently on" rather than a fixed
+ * hex. That indirection is what makes two *authored* modes possible instead of one mode
+ * and a filter: `[data-theme="day"]` reassigns the same nine names to nine different
+ * values, and every surface in the site follows without a single `dark:` variant being
+ * generated.
+ *
+ * The `vocab` gate greps `src/` for `#`, `rgb(`, and `hsl(` outside this file. A literal
+ * anywhere else is a value that cannot follow the mode, which is the defect that turns a
+ * theme switch into a half-lit page.
+ */
+
+:root {
+	/* ---- Type faces. Three registers, and the third is for numbers only. ---- */
+	--face-mincho: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
+	--face-gothic: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', system-ui, sans-serif;
+	--face-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+
+	/* ---- Brand constants. Mode-independent by definition: a seal is one red. ---- */
+	--hanko-raw: 194 64 58; /* transcribed from the logo mark, Downloads/SCR-20260802-cinb.png */
+	--kin-raw: 201 162 39; /* 金 — the shop's own name, unspent on the live site */
+	--matcha-raw: 122 148 74; /* the single state colour: open now */
+}
+
+/*
+ * NIGHT — the default, and the shop after dark.
+ *
+ * Their live site already runs a near-black olive chrome bar; night takes that value as
+ * the whole surface rather than a strip at the top. On a dark ground the gold is doing
+ * the work a spotlight does over a counter, which is the entire reason the accent is
+ * gold and not more red.
+ */
+:root,
+[data-theme='night'] {
+	--sumi: #161c0f;
+	--washi: #f6f3ea;
+	--ink: #f2efe4;
+	--mute: #9ba392;
+	--hanko: rgb(var(--hanko-raw));
+	--kin: rgb(var(--kin-raw));
+	--matcha: rgb(var(--matcha-raw));
+	--hair: rgb(242 239 228 / 0.14);
+	--veil: rgb(22 28 15 / 0.72);
+
+	--page: var(--sumi);
+	--shadow-lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.24);
+	color-scheme: dark;
+}
+
+/*
+ * DAY — the lunch rush.
+ *
+ * Not an inversion. `ink` drops to a green-black rather than a neutral so the page keeps
+ * the same temperature, and the hairline weakens to 0.12 because a rule that reads as one
+ * device pixel on a dark ground reads as two on a light one.
+ */
+[data-theme='day'] {
+	--sumi: #f6f3ea;
+	--washi: #161c0f;
+	--ink: #131a0c;
+	--mute: #5f6a53;
+	--hanko: rgb(var(--hanko-raw));
+	--kin: #9c7c15; /* the same gold, darkened to hold 4.5:1 against washi paper */
+	--matcha: #5c7439;
+	--hair: rgb(19 26 12 / 0.12);
+	--veil: rgb(246 243 234 / 0.78);
+
+	--page: var(--sumi);
+	--shadow-lift: 0 1px 2px rgb(19 26 12 / 0.08), 0 8px 24px rgb(19 26 12 / 0.06);
+	color-scheme: light;
+}
+
+/* ---- The base surface. Everything else is an atomic class in the markup. ---- */
+
+html {
+	background: var(--page);
+	color: var(--ink);
+	font-family: var(--face-gothic);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+	scroll-behavior: smooth;
+}
+
+/*
+ * The mode swap is a 200ms crossfade on colour only. Transitioning `all` here would drag
+ * every layout property through the same curve and turn a theme toggle into a reflow the
+ * user watches; naming the four paint properties keeps it on the compositor.
+ */
+html,
+html * {
+	transition:
+		background-color 200ms cubic-bezier(0.22, 0.61, 0.36, 1),
+		border-color 200ms cubic-bezier(0.22, 0.61, 0.36, 1),
+		color 200ms cubic-bezier(0.22, 0.61, 0.36, 1),
+		fill 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Chrome is never selectable. A caret in a label is a surface that thinks it is a form. */
+[data-chrome] {
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+::selection {
+	background: var(--kin);
+	color: var(--sumi);
+}
+
+:focus-visible {
+	outline: 2px solid var(--kin);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+/*
+ * A retina hairline. `1px` on a 2× display is two device pixels, which is why rules on
+ * the web look heavier than rules in a native inspector. This narrows it to one.
+ */
+@media (min-resolution: 2dppx) {
+	[class*='hairline-'] {
+		border-width: 0.5px;
+	}
+}
+
+/*
+ * Honour the setting, completely. Not "shorter animations" — none. The WebGL loop reads
+ * the same query in `src/lib/gl/broth.js` and holds a single frame rather than pausing on
+ * whatever the last one happened to be.
+ */
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 1ms !important;
+	}
+}

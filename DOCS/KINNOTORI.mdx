@@ -1,0 +1,143 @@
+# Kin no Tori
+
+The single live source of truth. What this is, what it looks like, what is decided, and
+what is left. Every other record in this repository is evidence for something stated here
+or a mechanism for producing it. If a fact appears both here and somewhere else, one of
+the two is drift.
+
+Related records: [[FACTORY]] is how this is built · [[DECISIONS]] is who decided what ·
+[[READINGS]] is what the claims rest on · `tasks/state.json` is where the build stands.
+
+---
+
+## What this is
+
+A redesign pitch for **Kin No Tori Ramen Bar**, 650 Ponce de Leon Ave NE, Atlanta.
+
+They run a Square-hosted site today. It works. It also puts a delivery-address dialog in
+front of the menu, spends a full 96px band on five nav entries of which three are
+transactions, and never once uses the colour its own name refers to — 金の鳥 is *golden
+bird*. This is the artisan replacement, built to be opened beside theirs and win on the
+first screen.
+
+It is a static site: SvelteKit prerendered to a directory per route, UnoCSS in pure
+Tachyons mode, one WebGL2 fragment shader, one hand-drawn SVG mark. 57.1KB gzipped for
+six pages.
+
+**Their content, our structure.** Every price, dish, hour, and address is transcribed
+from the shop's own surfaces and cites the screenshot it came from. Nothing is generated.
+
+---
+
+## The one idea
+
+**Gold.** The name means golden bird and the live site spends none of it. Here gold is the
+only accent, it marks state and nothing else, and it is rationed to one use per surface —
+the kitchen's open span on the calendar, the price on a menu row, the crest of fat on the
+broth. Everything else is two neutrals and a seal red transcribed from their logo.
+
+If that is vetoed (D4), the palette collapses to monochrome plus the seal red and the
+whole face changes. It is the one decision the rest hangs from.
+
+---
+
+## The stack, and why
+
+| Layer | Choice | Why this and not the other |
+|---|---|---|
+| Site | SvelteKit + `adapter-static` | A real `build/menu/index.html`, so `/menu` is a URL a person can paste and a static host serves with no rewrite rule |
+| Native | Tauri 2, later | "Cross-platform first" selects the toolchain with a native shell. Svelte Native is dormant and renders native widgets, which makes a WebGL hero impossible; Svelte NodeGui is desktop-only |
+| CSS | UnoCSS, `shortcuts: {}` | Tachyons ideology at 100%: the class list in the markup *is* the design. A shortcut is a component in disguise, and the gate greps for it |
+| Motion | Hand-written WebGL2, no library | Three.js is 600KB to draw one full-screen triangle. There is no scene to graph |
+| Type | Shippori Mincho B1 + Zen Kaku Gothic New | Both Japanese-designed, as the shop is. A mincho's modulated stroke is the closest a screen face gets to a stamped seal; a gothic holds its counters at 11px where the mincho turns to mud |
+
+The stack moved twice inside the first session — vanilla Vite MPA → Astro → SvelteKit.
+Recorded as **D1**. It is closed.
+
+---
+
+## The route map
+
+The reorganisation *is* the pitch. Their nav answers three transactional questions and
+never the first one a stranger asks.
+
+| Route | Answers | Their equivalent |
+|---|---|---|
+| `/` | What is this | HOME — a carousel over a featured-items grid |
+| `/menu` | What is in a bowl, and what does it cost | none; the menu lives behind ORDER ONLINE's address dialog |
+| `/calendar` | When | none; hours are in a footer band |
+| `/visit` | Where | CONTACT |
+| `/order` | Pickup or delivered | ORDER ONLINE |
+| `/gift` | A voucher | GIFT CARDS |
+
+`Home` is not a nav entry. The mark is the way home, as it is in every tool the Face Law
+names. Spending a slot on the page the reader is already looking at is the cheapest cut
+available.
+
+`/calendar` is the [[READINGS]] R1 idea applied: a shop's calendar is a *place*, not a
+widget — one URL that is always right and that the owner updates by adding a row. The
+recurring week is derived from the same `hours` record the footer reads, so the two can
+never disagree. The Dates table below it stands with its columns and zero rows, because
+the shop has not given us an event and inventing one is the defect MUST.md names.
+
+---
+
+## The face
+
+Two modes, both authored, neither a filter over the other.
+
+**Night** is the default and the shop after dark: their near-black olive taken from a
+chrome strip to the whole surface, gold doing the work a spotlight does over a counter.
+**Day** is the lunch rush: the same temperature, ink dropped to a green-black rather than
+a neutral, the gold darkened to hold 4.5:1 on paper, the hairline weakened because one
+device pixel on a light ground reads as two.
+
+Nine tokens, eleven declarations, both modes gated.
+
+The lattice is 8px and closed. Two type registers with nothing between them: 11/12/14 is
+chrome in the gothic, 20/28/40/64/96 is editorial in the mincho. There is no 16px — a
+16px string is chrome that grew or editorial that shrank, and either way it has lost its
+register.
+
+Proportion is 60/30/10 and every surface either obeys it or states its own ratio.
+
+---
+
+## The two craft pieces
+
+**The broth** (`src/lib/gl/broth.frag`) — one fragment shader, one draw call of three
+vertices, no vertex buffer. A domain-warped fBm, warped twice: once gives clouds, twice
+gives the long stretched filaments fat makes on the surface of a paitan. With a video it
+is a lens over the frame; without one it draws the field itself, which is why the page is
+complete today and strictly better the day footage lands. The pointer drops a ring that
+decays, so it reads as a disturbance at one point on a liquid rather than a filter over
+the page. It stops off-screen, stops for good under `prefers-reduced-motion`, caps DPR at
+2, and publishes its median frame time so the claim is checkable rather than asserted.
+
+**The seal** (`src/lib/ui/Seal.svelte`) — a hanko drawn by hand on a 48-unit grid and
+animated the 2016 way: `stroke-dasharray` to the path length, `stroke-dashoffset` to zero,
+staggered in the order a bowl is actually made — border, body, rim, noodles, steam. The
+trick that makes it survive hand-authoring is `pathLength="100"`, which renormalises every
+path so a stagger written in percentages stays a stagger when a control point moves.
+
+---
+
+## Where it stands
+
+Derived at read time — run `sh status.sh`. Nothing about progress is written down here.
+
+Nine gates green. Two open by law: `frame` has no headless browser to read it, and `face`
+is not self-certifiable and never will be.
+
+---
+
+## What is not here, named
+
+- **The video.** `Broth.svelte` takes a `src` and is passed none.
+- **The real logo.** The seal is a hand-drawn stand-in.
+- **Four menu sections** — tonkotsu, shifudo, rice bowls, most of dessert. Rendered as
+  named rows with a zero count. One screenshot closes all four.
+- **The Alpharetta counter**, marked `verified: false` and rendered as such.
+- **Self-hosted type.** Google Fonts today.
+
+Each is filed to a sitting in `tasks/state.json`. None is hidden.

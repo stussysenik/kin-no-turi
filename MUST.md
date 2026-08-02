@@ -1,0 +1,3 @@
+- pass the B&W outline test is a must necessary stage of every programming project, whether we lean-into to so or no.
+- every string on the page is transcribed or hand-written. no lorem, no invented dish, no invented price.
+- `shortcuts` in uno.config.js is empty. the class list in the markup is the design.
