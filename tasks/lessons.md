@@ -85,3 +85,20 @@ a clean tree, which is the only reason they were found at all.
 recording a gate as passed, know what mutation turns it red and say so in its comment —
 every check in `tasks/gate.mjs` now carries a `Red by:` line. A gate whose failure mode
 nobody has seen is a sentence that says "done".
+
+---
+
+## L6 — Read the state from the API before redeploying
+
+**2026-08-02, ship.** A 404 on the production alias was answered with a config guess and a
+redeploy, three times. The CLI reported every stuck deployment as `UNKNOWN`; the REST API
+reported `BLOCKED` with an exact reason — `TEAM_ACCESS_REQUIRED`, the git author was not a
+Vercel team member. No amount of redeploying could have surfaced that, and two of the four
+faults chased along the way were self-inflicted: `cmd | tail -n` buffers until EOF and hid
+every deploy log, and a stale `~/.bun/bin/vercel` v54 shadowed the v58 install on PATH.
+
+**Rule.** When a deploy is wrong, the first move is to read the deployment record — status,
+reason, error code — not to change a file and push again. `UNKNOWN` in a CLI is a rendering
+gap, never a state; go to the API for the state. Two corollaries paid for here: never pipe a
+command whose progress matters through `tail`, and confirm which binary is on PATH with
+`which -a` before trusting its output.
